@@ -23,7 +23,7 @@ imageAlt: '컨테이너 이미지 인증 문제를 해결하는 개발 인프라
 STOPPED (CannotPullContainerError: "Error response from daemon:
 ```
 
-aws cli가 v1 -> v2로 업그레이드 되면서 기존 로그인 방식이 deprecated 되서 위와 같은 에러가 발생했다.
+aws cli가 v1 -> v2로 업그레이드 되면서 기존 로그인 방식이 deprecated 돼서 위와 같은 에러가 발생했다.
 
 ## 해결 방법
 

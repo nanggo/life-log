@@ -4,7 +4,7 @@ seoTitle: 'Git Worktree로 AI 개발 세션 병렬 관리하기'
 description: 'Claude Code로 작업하다 브랜치를 바꿀 때마다 컨텍스트가 끊기는 문제를 Git worktree로 풀어 본 기록이다. 기본 명령어와 핫픽스, 리뷰를 따로 띄워 병렬로 작업하는 흐름과 주의할 점을 담았다.'
 slug: git-worktree-parallel-development
 date: '2025-07-10'
-updated: '2026-09-29T14:13:13+09:00'
+updated: '2026-12-05T23:50:00+09:00'
 tags:
   - git
 draft: false
@@ -121,4 +121,4 @@ worktree는 예전부터 있던 기능인데, Claude Code를 쓰면서 처음 �
 
 다만 늘 필요한 건 아니다. 브랜치 하나로 차례차례 작업할 때는 그냥 브랜치를 바꾸는 쪽이 더 단순하다. AI 세션 여러 개를 동시에 돌릴 때 쓸모가 커진다.
 
-덕분에 요즘은 Claude Code 세션을 두세 개 띄워놓고 작업하는 게 자연스러운 일과가 됐다. 한동안은 이 조합으로 계속 일하게 될 것 같다.
+덕분에 요즘은 Claude Code 세션을 두세 개 띄워놓고 작업하는 게 자연스러운 일과가 됐다.
