@@ -4,7 +4,7 @@ seoTitle: 'React useState와 const 동작 원리'
 description: 'const로 선언한 useState 값이 바뀌는 것처럼 보이는 이유를 정리했다. setState는 변수를 고치지 않고 다시 렌더링을 요청하며, 렌더링마다 새 상수가 만들어진다는 점을 코드로 따라가 봤다.'
 slug: react-usestate-const
 date: '2025-07-23 20:08:41'
-updated: '2026-09-29T14:13:13+09:00'
+updated: '2026-12-05T23:50:00+09:00'
 tags:
   - react
 draft: false
@@ -157,5 +157,3 @@ setCount((prevCount) => prevCount + 1) // 현재 상태를 받아서 계산
 ## 마무리
 
 `const`로 선언한 상태는 바뀐 적이 없다. `setState`가 다시 렌더링을 요청하고, React가 들고 있던 새 값으로 새 `const`가 만들어질 뿐이다. 이걸 알면 오래된 값을 보는 effect 같은 버그도 원인을 찾기 쉽다.
-
-다음에 누군가 "const인데 어떻게 바뀌어요?"라고 물으면 이렇게 답하려 한다. "바뀌는 게 아니라 새로 만들어지는 거예요."

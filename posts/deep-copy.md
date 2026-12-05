@@ -3,6 +3,7 @@ title: 깊은 복사
 seoTitle: 'JavaScript 깊은 복사 방법 비교'
 description: 'JavaScript에서 깊은 복사를 구현하는 방법을 정리한다. JSON 변환, 재귀 복사, structuredClone의 차이와 한계를 비교하고 면접이나 실무에서 순환 참조, Map, Set 같은 자료형을 다룰 때 주의할 점을 함께 다룬다.'
 date: 2023-06-15T10:07:04.000Z
+updated: '2026-12-05T23:50:00+09:00'
 tags:
   - frontend
 draft: false
@@ -50,7 +51,7 @@ function deepClone(obj) {
 }
 ```
 
-이 함수는 객체의 모든 속성을 재귀적으로 복사하는 방식으로 작동한다. 더 많은 데이터 타입과 순환 참조를 처리할 수 있는 깊은 복사이다. 하지만 JSON 방식보다 느리고 리소스를 더 많이 소모하는 단점이 있다.
+객체의 속성을 하나씩 재귀로 복사한다. JSON 방식과 달리 함수 같은 값도 그대로 옮길 수 있다. 다만 이 구현은 순환 참조가 있으면 무한 재귀에 빠지고, Date나 RegExp 같은 객체는 빈 객체로 복사된다.
 
 주의할 점은 두 방법 모두 특수한 JavaScript 객체인 Map, Set, WeakMap, WeakSet 등을 처리하지 못한다. 이러한 경우에는 lodash의 \_.cloneDeep 메소드와 같은 라이브러리를 사용하거나 이러한 유형을 처리할 수 있는 사용자 정의 함수를 구현해야 한다.
 
