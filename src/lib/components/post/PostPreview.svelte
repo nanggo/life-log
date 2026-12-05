@@ -13,7 +13,7 @@
 
   // Card 내부 태그 링크용 기본 클래스 (compact 사이즈 + z-index for Card overlay)
   const tagBase =
-    'relative z-30 flex-shrink-0 px-3 py-2 min-h-[36px] text-xs font-medium rounded-full transition-all duration-200 whitespace-nowrap no-underline'
+    'relative z-30 shrink-0 px-3 py-2 min-h-[36px] text-xs font-medium rounded-full transition-all duration-200 whitespace-nowrap no-underline'
   const tagClass = `${tagBase} ${TAG_STYLES.unselected} ${TAG_STYLES.clickable}`
   const tagMutedClass = `${tagBase} ${TAG_STYLES.muted} ${TAG_STYLES.clickable}`
 

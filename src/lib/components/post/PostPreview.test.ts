@@ -218,7 +218,7 @@ describe('PostPreview 컴포넌트', () => {
 
     const tagButton = screen.getByText('#JavaScript')
     expect(tagButton).toHaveClass(
-      'flex-shrink-0',
+      'shrink-0',
       'px-3',
       'py-2',
       'text-xs',
@@ -236,7 +236,7 @@ describe('PostPreview 컴포넌트', () => {
 
     const moreButton = screen.getByText('+2개')
     expect(moreButton).toHaveClass(
-      'flex-shrink-0',
+      'shrink-0',
       'px-3',
       'py-2',
       'text-xs',

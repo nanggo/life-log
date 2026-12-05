@@ -173,7 +173,7 @@ describe('TagList 컴포넌트', () => {
     tags.forEach((tag) => {
       const tagElement = screen.getByTestId(`tag-item-${tag}`)
       expect(tagElement).toHaveClass(
-        'flex-shrink-0',
+        'shrink-0',
         'flex',
         'items-start',
         'px-3',

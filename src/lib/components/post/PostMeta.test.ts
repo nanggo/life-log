@@ -122,7 +122,7 @@ describe('PostMeta 컴포넌트', () => {
 
     const tagButton = screen.getByText('#JavaScript')
     expect(tagButton).toHaveClass(
-      'flex-shrink-0',
+      'shrink-0',
       'px-2',
       'py-1',
       'text-xs',
@@ -158,7 +158,7 @@ describe('PostMeta 컴포넌트', () => {
 
     const moreButton = screen.getByText('+2개')
     expect(moreButton).toHaveClass(
-      'flex-shrink-0',
+      'shrink-0',
       'px-2',
       'py-1',
       'text-xs',

@@ -55,10 +55,10 @@
   function getCategoryClasses(category: Category): string {
     // Enhanced accessibility and touch targets
     const compactClasses =
-      'group relative flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-sm font-medium transition-all duration-200 border whitespace-nowrap touch-manipulation focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2'
+      'group relative flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-sm font-medium transition-all duration-200 border whitespace-nowrap touch-manipulation focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2'
 
     const defaultClasses =
-      'group relative flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-lg text-sm font-medium transition-all duration-200 border touch-manipulation focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2'
+      'group relative flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-lg text-sm font-medium transition-all duration-200 border touch-manipulation focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2'
 
     const baseClasses = variant === 'compact' ? compactClasses : defaultClasses
 

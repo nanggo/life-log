@@ -66,7 +66,7 @@
   {@html jsonLdScript(collectionPageJsonLd)}
 </svelte:head>
 
-<div class="flex flex-col flex-grow">
+<div class="flex flex-col grow">
   <div class="max-w-2xl mx-auto w-full px-4 sm:px-6 lg:px-8">
     <!-- Breadcrumb Navigation -->
     <div class="mt-4">

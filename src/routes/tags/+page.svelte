@@ -73,7 +73,7 @@
   {#if data.tagInfos.length > 0}
     <div class="mt-16 sm:mt-20">
       <div
-        class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-700 p-6 sm:p-8"
+        class="bg-white dark:bg-zinc-800 rounded-xl shadow-xs border border-zinc-200 dark:border-zinc-700 p-6 sm:p-8"
       >
         <TagCloud {tagInfos} {getTagUrl} clickable={true} />
       </div>
@@ -82,7 +82,7 @@
     <!-- Tag Statistics -->
     <div class="mt-8">
       <div
-        class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-700 p-6 sm:p-8"
+        class="bg-white dark:bg-zinc-800 rounded-xl shadow-xs border border-zinc-200 dark:border-zinc-700 p-6 sm:p-8"
       >
         <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-4 text-center">
           태그 통계
