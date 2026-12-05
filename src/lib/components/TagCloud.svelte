@@ -46,7 +46,7 @@
   // 컴팩트 모드에서의 클래스
   function getCompactTagClasses(tag: string, count: number): string {
     const baseClasses =
-      'inline-block px-2 py-1 m-0.5 text-xs rounded transition-all duration-200 hover:scale-105'
+      'inline-block px-2 py-1 m-0.5 text-xs rounded-sm transition-all duration-200 hover:scale-105'
     const opacityClass = getTagOpacity(count, maxCount)
     const colorClass =
       'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600'

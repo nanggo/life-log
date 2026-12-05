@@ -155,9 +155,9 @@
   }
 
   const disableTransitionsTemporarily = (): void => {
-    document.documentElement.classList.add('[&_*]:!transition-none')
+    document.documentElement.classList.add('**:transition-none!')
     window.setTimeout(() => {
-      document.documentElement.classList.remove('[&_*]:!transition-none')
+      document.documentElement.classList.remove('**:transition-none!')
     }, 0)
   }
 
@@ -196,7 +196,7 @@
     const openImageModal = function (src: string, alt: string): void {
       const modal: HTMLDivElement = document.createElement('div')
       modal.className =
-        'image-modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4'
+        'image-modal fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4'
       modal.style.backdropFilter = 'blur(4px)'
 
       const modalContent: HTMLDivElement = document.createElement('div')
@@ -209,7 +209,7 @@
 
       const closeButton: HTMLButtonElement = document.createElement('button')
       closeButton.className =
-        'absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-75 text-xl font-bold'
+        'absolute top-4 right-4 text-white bg-black/50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-black/75 text-xl font-bold'
       closeButton.textContent = '×'
 
       modalContent.appendChild(image)
@@ -308,15 +308,15 @@
   <!-- Skip Link for Accessibility -->
   <a
     href="#main-content"
-    class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-teal-600 focus:text-white focus:rounded focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+    class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-teal-600 focus:text-white focus:rounded-sm focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
   >
     Skip to main content
   </a>
 
-  <div class="flex flex-col flex-grow w-full px-4 py-2">
+  <div class="flex flex-col grow w-full px-4 py-2">
     <header class="flex items-center justify-between w-full max-w-2xl py-4 mx-auto lg:pb-8">
       <a
-        class="text-lg font-bold sm:text-2xl !text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-teal-600 dark:to-teal-400"
+        class="text-lg font-bold sm:text-2xl text-transparent! bg-clip-text bg-linear-to-r from-teal-500 to-teal-600 dark:to-teal-400"
         href="/"
       >
         {name}
@@ -327,7 +327,7 @@
         role="switch"
         aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         aria-checked={isDarkMode}
-        class="w-11 h-11 sm:h-12 sm:w-12 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 touch-manipulation focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+        class="w-11 h-11 sm:h-12 sm:w-12 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 touch-manipulation focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
         onclick={() => {
           isDarkMode = !isDarkMode
           localStorage.setItem('isDarkMode', isDarkMode.toString())
@@ -347,7 +347,7 @@
     </header>
     <main
       id="main-content"
-      class="flex flex-col flex-grow w-full mx-auto"
+      class="flex flex-col grow w-full mx-auto"
       class:max-w-2xl={!page.data.layout?.fullWidth}
     >
       {@render children?.()}

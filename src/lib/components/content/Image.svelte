@@ -202,7 +202,7 @@
       'transition-duration',
       'transition-timing-function',
       'box-shadow',
-      'outline',
+      'outline-solid',
       'aspect-ratio',
       'display',
       'vertical-align'

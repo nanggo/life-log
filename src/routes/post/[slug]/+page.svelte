@@ -190,7 +190,7 @@
             href={getPostUrl(data.post.previous.slug)}
             rel="prev"
             aria-label={`이전 글: ${data.post.previous.title}`}
-            class="group rounded-lg border border-zinc-200 p-4 transition-colors hover:border-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:hover:border-teal-400 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-zinc-900"
+            class="group rounded-lg border border-zinc-200 p-4 transition-colors hover:border-teal-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:hover:border-teal-400 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-zinc-900"
             data-sveltekit-preload-data="hover"
             data-sveltekit-preload-code="viewport"
           >
@@ -208,7 +208,7 @@
             href={getPostUrl(data.post.next.slug)}
             rel="next"
             aria-label={`다음 글: ${data.post.next.title}`}
-            class="group rounded-lg border border-zinc-200 p-4 text-right transition-colors hover:border-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:hover:border-teal-400 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-zinc-900 sm:col-start-2"
+            class="group rounded-lg border border-zinc-200 p-4 text-right transition-colors hover:border-teal-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:hover:border-teal-400 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-zinc-900 sm:col-start-2"
             data-sveltekit-preload-data="hover"
             data-sveltekit-preload-code="viewport"
           >
@@ -271,7 +271,7 @@
     grid-template-columns: 1fr;
   }
 
-  @media screen(lg) {
+  @media (min-width: 1024px) {
     .root {
       /* 42rem matches max-w-2xl */
       grid-template-columns: 1fr 42rem 1fr;

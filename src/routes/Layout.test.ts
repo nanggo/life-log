@@ -134,7 +134,7 @@ describe('Layout 컴포넌트', () => {
 
     // Assert
     expect(localStorageMock.setItem).toHaveBeenCalledWith('isDarkMode', 'true')
-    expect(mockClassList.add).toHaveBeenCalledWith('[&_*]:!transition-none')
+    expect(mockClassList.add).toHaveBeenCalledWith('**:transition-none!')
     expect(mockClassList.add).toHaveBeenCalledWith('dark')
   })
 
@@ -143,7 +143,7 @@ describe('Layout 컴포넌트', () => {
 
     const main = screen.getByRole('main')
     expect(main).toBeInTheDocument()
-    expect(main).toHaveClass('flex', 'flex-col', 'flex-grow', 'w-full', 'mx-auto')
+    expect(main).toHaveClass('flex', 'flex-col', 'grow', 'w-full', 'mx-auto')
   })
 
   it('헤더 스타일이 올바르게 적용된다', () => {
@@ -167,9 +167,9 @@ describe('Layout 컴포넌트', () => {
 
     const siteTitle = screen.getByText('낭고넷').closest('a')
     expect(siteTitle).toHaveClass(
-      '!text-transparent',
+      'text-transparent!',
       'bg-clip-text',
-      'bg-gradient-to-r',
+      'bg-linear-to-r',
       'from-teal-500',
       'to-teal-600',
       'dark:to-teal-400'
@@ -196,7 +196,7 @@ describe('Layout 컴포넌트', () => {
     expect(container).toBeInTheDocument()
 
     // 콘텐츠 영역
-    const contentArea = renderedContainer.querySelector('.flex.flex-col.flex-grow.w-full.px-4.py-2')
+    const contentArea = renderedContainer.querySelector('.flex.flex-col.grow.w-full.px-4.py-2')
     expect(contentArea).toBeInTheDocument()
   })
 
@@ -225,7 +225,7 @@ describe('Layout 컴포넌트', () => {
       // 모달이 생성되었는지 확인
       const modal = document.querySelector('.image-modal')
       expect(modal).toBeInTheDocument()
-      expect(modal).toHaveClass('fixed', 'inset-0', 'bg-black', 'bg-opacity-75')
+      expect(modal).toHaveClass('fixed', 'inset-0', 'bg-black/75')
 
       // 정리
       document.body.removeChild(testImage)
@@ -362,8 +362,7 @@ describe('Layout 컴포넌트', () => {
         'top-4',
         'right-4',
         'text-white',
-        'bg-black',
-        'bg-opacity-50',
+        'bg-black/50',
         'rounded-full',
         'w-10',
         'h-10'

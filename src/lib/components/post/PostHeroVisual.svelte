@@ -13,7 +13,7 @@
     class="not-prose mt-6 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
   >
     <img
-      class="aspect-[3/2] w-full object-contain"
+      class="aspect-3/2 w-full object-contain"
       src={post.image}
       srcset={heroImage?.srcset}
       sizes={heroImage?.sizes}

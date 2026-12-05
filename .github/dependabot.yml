@@ -37,8 +37,6 @@ updates:
         patterns:
           - 'tailwindcss*'
           - '@tailwindcss/*'
-          - 'autoprefixer'
-          - 'postcss*'
         update-types:
           - 'minor'
           - 'patch'
@@ -55,8 +53,6 @@ updates:
           - '@typescript-eslint/*'
           - 'tailwindcss*'
           - '@tailwindcss/*'
-          - 'autoprefixer'
-          - 'postcss*'
         update-types:
           - 'minor'
           - 'patch'

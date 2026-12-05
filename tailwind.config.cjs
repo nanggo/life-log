@@ -107,22 +107,22 @@ module.exports = {
             fontWeight: theme('fontWeight.semibold')
           },
           h2: {
-            fontSize: theme('fontSize.2xl')[0],
+            fontSize: '1.5rem',
             lineHeight: theme('lineHeight.7'),
             marginTop: theme('spacing.16'),
             marginBottom: theme('spacing.4'),
-            '@screen md': {
+            '@media (min-width: 768px)': {
               marginTop: theme('spacing.20')
             }
           },
           h3: {
-            fontSize: theme('fontSize.xl')[0],
+            fontSize: '1.25rem',
             lineHeight: theme('lineHeight.7'),
             marginTop: theme('spacing.12'),
             marginBottom: theme('spacing.4')
           },
           h4: {
-            fontSize: theme('fontSize.lg')[0],
+            fontSize: '1.125rem',
             lineHeight: theme('lineHeight.7'),
             fontWeight: theme('fontWeight.medium'),
             marginTop: theme('spacing.6'),
@@ -151,7 +151,7 @@ module.exports = {
             transitionTimingFunction: theme('transitionTimingFunction.in-out'),
             // Break long URLs on mobile
             wordBreak: 'break-all',
-            '@screen sm': {
+            '@media (min-width: 640px)': {
               wordBreak: 'normal'
             }
           },
@@ -171,18 +171,16 @@ module.exports = {
           code: {
             display: 'inline-block',
             color: 'var(--tw-prose-code)',
-            fontSize: theme('fontSize.xs')[0],
+            fontSize: '0.8125rem',
             fontWeight: theme('fontWeight.semibold'),
             backgroundColor: 'var(--tw-prose-code-bg)',
             borderRadius: theme('borderRadius.lg'),
-            paddingLeft: theme('spacing.1.5'),
-            paddingRight: theme('spacing.1.5'),
-            paddingTop: theme('spacing.1'),
-            paddingBottom: theme('spacing.1'),
+            // Tailwind 3 빌드에서는 cssnano가 모바일 padding 선언을 깨뜨려 적용되지 않았다.
+            // 지금까지 보이던 모습을 유지하려고 모바일에서는 padding을 두지 않는다.
             // Long code text wrapping on mobile
             wordBreak: 'break-all',
-            '@screen sm': {
-              fontSize: theme('fontSize.sm')[0],
+            '@media (min-width: 640px)': {
+              fontSize: '0.875rem',
               paddingLeft: theme('spacing.1'),
               paddingRight: theme('spacing.1'),
               paddingTop: 0,
@@ -210,7 +208,7 @@ module.exports = {
             borderRadius: theme('borderRadius.lg'),
             marginLeft: theme('spacing.2'),
             marginRight: theme('spacing.2'),
-            '@screen sm': {
+            '@media (min-width: 640px)': {
               paddingLeft: theme('spacing.6'),
               paddingRight: 0,
               paddingTop: 0,
@@ -225,7 +223,7 @@ module.exports = {
           // Figures
           figcaption: {
             color: 'var(--tw-prose-captions)',
-            fontSize: theme('fontSize.sm')[0],
+            fontSize: '0.875rem',
             lineHeight: theme('lineHeight.6'),
             marginTop: theme('spacing.3')
           },
@@ -251,7 +249,7 @@ module.exports = {
             paddingLeft: theme('spacing[3.5]')
           },
           'li::marker': {
-            fontSize: theme('fontSize.sm')[0],
+            fontSize: '0.875rem',
             fontWeight: theme('fontWeight.semibold')
           },
           'ol > li::marker': {
@@ -272,16 +270,16 @@ module.exports = {
           // Code blocks
           pre: {
             color: 'var(--tw-prose-pre-code)',
-            fontSize: theme('fontSize.sm')[0],
+            fontSize: '0.875rem',
             lineHeight: theme('lineHeight.6'),
             fontWeight: theme('fontWeight.medium'),
             backgroundColor: 'var(--tw-prose-pre-bg)',
             borderRadius: theme('borderRadius.3xl'),
             padding: theme('spacing.4'),
-            '@screen sm': {
+            '@media (min-width: 640px)': {
               padding: theme('spacing.6')
             },
-            '@screen lg': {
+            '@media (min-width: 1024px)': {
               padding: theme('spacing.8')
             },
             overflowX: 'auto',
@@ -343,7 +341,7 @@ module.exports = {
             marginBottom: theme('spacing.20'),
             borderTopWidth: '1px',
             borderColor: 'var(--tw-prose-hr)',
-            '@screen lg': {
+            '@media (min-width: 1024px)': {
               marginLeft: `calc(${theme('spacing.12')} * -1)`,
               marginRight: `calc(${theme('spacing.12')} * -1)`
             }
@@ -354,11 +352,11 @@ module.exports = {
             width: '100%',
             tableLayout: 'auto',
             textAlign: 'left',
-            fontSize: theme('fontSize.sm')[0],
+            fontSize: '0.875rem',
             overflowX: 'auto',
             display: 'block',
             whiteSpace: 'nowrap',
-            '@screen sm': {
+            '@media (min-width: 640px)': {
               display: 'table',
               whiteSpace: 'normal'
             },
@@ -375,10 +373,7 @@ module.exports = {
                 right: 0,
                 bottom: 0,
                 width: '20px',
-                background: 'linear-gradient(to left, white, transparent)',
-                '.dark &': {
-                  background: 'linear-gradient(to left, rgb(24 24 27), transparent)'
-                },
+                background: 'linear-gradient(to left, var(--prose-table-fade, white), transparent)',
                 pointerEvents: 'none',
                 opacity: 0.8
               }

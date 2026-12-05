@@ -15,7 +15,7 @@
         {#if index > 0}
           <!-- Separator -->
           <svg
-            class="w-4 h-4 mx-2 flex-shrink-0"
+            class="w-4 h-4 mx-2 shrink-0"
             fill="currentColor"
             viewBox="0 0 20 20"
             aria-hidden="true"
@@ -31,7 +31,7 @@
         {#if item.current || !item.href}
           <!-- Current page or non-linked item -->
           <span
-            class="break-words text-zinc-900 dark:text-zinc-100 font-medium"
+            class="wrap-break-word text-zinc-900 dark:text-zinc-100 font-medium"
             aria-current={item.current ? 'page' : undefined}
           >
             {item.label}
@@ -40,7 +40,7 @@
           <!-- Linked item -->
           <a
             href={item.href}
-            class="break-words hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-800 rounded-sm"
+            class="wrap-break-word hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-800 rounded-xs"
             aria-label={`Go to ${item.label}`}
           >
             {item.label}
