@@ -36,6 +36,8 @@ describe('validateFrontmatter', () => {
     ['category 오타', { ...valid, category: '개밟' }, "category '개밟'"],
     ['description 누락', { ...valid, description: undefined }, 'description이 없습니다'],
     ['tags 타입', { ...valid, tags: 3 }, 'tags는'],
+    ['tags 누락', { ...valid, tags: undefined }, 'tags가 없습니다'],
+    ['tags null', { ...valid, tags: null }, 'tags가 없습니다'],
     ['draft 타입', { ...valid, draft: 'yes' }, 'draft는']
   ])('%s 오류를 잡는다', (_name, fm, message) => {
     const result = validateFrontmatter(fm)
@@ -44,9 +46,14 @@ describe('validateFrontmatter', () => {
   })
 
   it('빌드 날짜나 기본 카테고리로 조용히 채우지 않는다', () => {
-    const result = validateFrontmatter({ title: '제목', description: '설명' })
+    const result = validateFrontmatter({ title: '제목', description: '설명', tags: [] })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.errors).toHaveLength(2)
+  })
+
+  it('명시적인 빈 tags 배열은 허용한다', () => {
+    const result = validateFrontmatter({ ...valid, tags: [] })
+    expect(result.ok && result.value.tags).toEqual([])
   })
 
   it('draft 글은 description이 없어도 된다', () => {

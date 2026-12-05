@@ -81,8 +81,10 @@ export const validateFrontmatter = (metadata: RawFrontmatter | undefined): Front
     )
   }
 
-  const tags = normalizeTags(fm.tags)
-  if (!tags) {
+  const tags = fm.tags === undefined || fm.tags === null ? undefined : normalizeTags(fm.tags)
+  if (fm.tags === undefined || fm.tags === null) {
+    errors.push('tags가 없습니다 (태그가 없으면 tags: [] 로 명시)')
+  } else if (!tags) {
     errors.push('tags는 문자열 배열 또는 "#태그" 문자열이어야 합니다')
   }
 
