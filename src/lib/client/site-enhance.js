@@ -202,10 +202,16 @@ export function installBackToPosts() {
   // 새 탭으로 연 경우처럼 뒤로 갈 기록이 없으면 그냥 /posts 링크로 둔다
   if (!fromPosts || window.history.length <= 1) return
 
+  // 처음 들어온 기록 항목에 표시를 남긴다. 목차 링크 등으로 #앵커 이동을 하면 새 항목이
+  // 생기므로, 표시가 있는 항목에 있을 때만 뒤로 가기가 곧 목록으로 돌아가기다.
+  const MARK = 'lifeLogFromPosts'
+  window.history.replaceState({ ...window.history.state, [MARK]: true }, '')
+
   document.querySelectorAll('[data-back-to-posts]').forEach((link) => {
     link.addEventListener('click', (event) => {
+      if (!window.history.state?.[MARK]) return
       event.preventDefault()
-      history.back()
+      window.history.back()
     })
   })
 }

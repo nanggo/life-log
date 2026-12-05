@@ -183,6 +183,22 @@ describe('installBackToPosts', () => {
   )
 })
 
+describe('installBackToPosts (앵커 이동 후)', () => {
+  it('목차 등으로 #앵커 기록이 생긴 뒤에는 /posts 링크로 이동한다', () => {
+    document.body.innerHTML = '<a data-back-to-posts href="/posts"></a>'
+    setReferrer(`${location.origin}/posts`)
+    Object.defineProperty(window.history, 'length', { value: 2, configurable: true })
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+    installBackToPosts()
+    history.pushState(null, '', '#some-heading')
+
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.querySelector('a')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(back).not.toHaveBeenCalled()
+  })
+})
+
 describe('installBackToPosts (새 탭)', () => {
   it('목록에서 새 탭으로 열어 뒤로 갈 기록이 없으면 /posts 링크를 유지한다', () => {
     document.body.innerHTML = '<a data-back-to-posts href="/posts"></a>'
