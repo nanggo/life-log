@@ -1,5 +1,9 @@
 packages: []
 
+# CI uses pnpm 11, which rejects packages published less than a day ago.
+# Apply the same rule locally so new lockfile entries pass CI.
+minimumReleaseAge: 1440
+
 # NOTE: keep overrides in sync with the "pnpm.overrides" field in package.json.
 # Vercel builds with pnpm 9, which only reads package.json; GitHub CI uses the
 # latest pnpm, which only reads this file. Both must define the same set or
