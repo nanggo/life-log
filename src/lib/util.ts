@@ -1,5 +1,4 @@
-import type { Post } from '#lib/types/blog.js'
-import type { PostMetadata } from '#lib/types.js'
+import type { Post, PostMetadata } from '#lib/types/blog.js'
 
 interface PaginateOptions {
   page?: number

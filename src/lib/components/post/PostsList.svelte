@@ -2,15 +2,11 @@
   import PostDate from './PostDate.svelte'
   import PostPreview from './PostPreview.svelte'
 
-  import type { PostMetadata } from '#lib/types.js'
+  import type { PostMetadata } from '#lib/types/blog.js'
 
   export let posts: PostMetadata[]
-
-  // VirtualList는 제거 - 38개 포스트 정도는 성능 문제 없음
-  // 추후 100개 이상일 때 페이지네이션으로 해결
 </script>
 
-<!-- 기본 렌더링 - VirtualList 제거 -->
 <div class="flex flex-col gap-16 md:border-l md:border-zinc-100 md:pl-6 md:dark:border-zinc-700/40">
   {#each posts as post (post.slug)}
     <article class="grid items-start grid-cols-4 gap-8">
