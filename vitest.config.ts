@@ -31,14 +31,11 @@ export default defineConfig({
         'src/lib/components/content/**',
         'src/lib/components/layout/**',
         'src/lib/components/CategoryFilter.svelte',
-        'src/lib/components/LazyImage.svelte',
         'src/lib/components/TagCloud.svelte',
-        'src/lib/components/VirtualList.svelte',
         'src/lib/components/ui/Button/**',
         'src/lib/components/post/PostsList.svelte',
         'src/lib/components/**/index.ts',
-        'src/lib/components/ui/index.ts',
-        'src/lib/types.ts'
+        'src/lib/components/ui/index.ts'
       ],
       thresholds: {
         global: {

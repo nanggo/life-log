@@ -1,4 +1,3 @@
-import remarkHeadings from '@vcarl/remark-headings'
 import autolinkHeadings from 'rehype-autolink-headings'
 import slugPlugin from 'rehype-slug'
 import { visit } from 'unist-util-visit'
@@ -10,7 +9,7 @@ const config = {
   smartypants: {
     dashes: 'oldschool'
   },
-  remarkPlugins: [videos, remarkOptimizedImages, headings],
+  remarkPlugins: [videos, remarkOptimizedImages],
   rehypePlugins: [
     slugPlugin,
     [
@@ -73,26 +72,5 @@ function videos() {
           `
       }
     })
-  }
-}
-
-/**
- * Parses headings and includes the result in metadata
- */
-function headings() {
-  return function transformer(tree, vfile) {
-    // run remark-headings plugin
-    remarkHeadings()(tree, vfile)
-
-    // include the headings data in mdsvex frontmatter
-    vfile.data.fm ??= {}
-    vfile.data.fm.headings = vfile.data.headings.map((heading) => ({
-      ...heading,
-      // slugify heading.value
-      id: heading.value
-        .toLowerCase()
-        .replace(/\s/g, '-')
-        .replace(/[^a-z0-9-]/g, '')
-    }))
   }
 }

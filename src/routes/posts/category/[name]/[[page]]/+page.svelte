@@ -4,7 +4,7 @@
   import { Breadcrumb, Pagination } from '#lib/components/layout/index.js'
   import { PostsList } from '#lib/components/post/index.js'
   import { name as siteName, website, defaultOgImage } from '#lib/info.js'
-  import type { PostMetadata } from '#lib/types.js'
+  import type { PostMetadata } from '#lib/types/blog.js'
   import { jsonLdScript } from '#lib/utils/json-ld.js'
   import { page } from '$app/state'
 

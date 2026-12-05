@@ -4,9 +4,9 @@ import type { Component } from 'svelte'
 import { render as renderComponent } from 'svelte/server'
 
 import { Category } from '#lib/types/blog.js'
-import type { Post } from '#lib/types/blog.js'
-import type { PostMetadata } from '#lib/types.js'
+import type { Post, PostMetadata } from '#lib/types/blog.js'
 import { formatDate, formatDisplayDate } from '#lib/utils/date.js'
+import { toPublicImageUrl } from '#lib/utils/posts.js'
 import { browser, dev } from '$app/env'
 
 // import.meta.glob의 타입 정의
@@ -20,46 +20,13 @@ type PostModule = {
   }
 }
 
-/**
- * GitHub 이미지 URL을 썸네일 크기로 변환합니다.
- * @param {string} url - 원본 GitHub 이미지 URL
- * @param {number} size - 썸네일 크기 (기본값: 300px, preview용으로 축소)
- * @returns {string} 썸네일 URL
- */
-const convertToGitHubThumbnail = (url: string, size: number = 300): string => {
-  const GITHUB_THUMBNAIL_SUPPORTED_HOSTS = [
-    'github.com/user-attachments/assets/',
-    'avatars.githubusercontent.com/',
-    'user-images.githubusercontent.com/',
-    'private-user-images.githubusercontent.com/'
-  ]
-
-  // GitHub 이미지 URL 패턴 확인
-  if (GITHUB_THUMBNAIL_SUPPORTED_HOSTS.some((host) => url.includes(host))) {
-    // 이미 크기 파라미터가 있는 경우 제거 후 새로 추가
-    const baseUrl = url.split('?')[0]
-    return `${baseUrl}?s=${size}`
-  }
-  return url
-}
-
 const toPublicPostImageUrl = (imageUrl: string | undefined, slug: string): string | undefined => {
   const image = imageUrl?.trim()
-  if (!image) return image
-
-  if (image.startsWith('http') || image.startsWith('/')) {
-    return image
-  }
-
-  if (image.startsWith('./')) {
-    return `/${slug}/${image.slice(2)}`
-  }
-
-  return `/${image}`
+  return image ? toPublicImageUrl(image, slug) : image
 }
 
 /**
- * preview HTML에서 이미지 태그들을 썸네일 버전으로 최적화합니다.
+ * preview HTML의 이미지 태그에 미리보기용 크기 제한 스타일을 적용합니다.
  */
 const optimizePreviewImages = (previewElement: HTMLElement | null) => {
   if (!previewElement) return previewElement
@@ -68,12 +35,7 @@ const optimizePreviewImages = (previewElement: HTMLElement | null) => {
   const images = previewElement.querySelectorAll('img')
 
   images.forEach((img: HTMLElement) => {
-    const src = img.getAttribute('src')
-    if (src) {
-      // GitHub 이미지인 경우 썸네일로 변환
-      const optimizedSrc = convertToGitHubThumbnail(src)
-      img.setAttribute('src', optimizedSrc)
-
+    if (img.getAttribute('src')) {
       // preview용 스타일 최적화 (더 작은 크기)
       const existingStyle = img.getAttribute('style') || ''
       img.setAttribute(
@@ -188,10 +150,7 @@ const processPostMetadata = ([filepath, post]: [string, PostModule]): Post => {
   // 본문에서 첫 번째 이미지를 추출 (OG 이미지 등으로 재사용)
   const firstImageElement = html.querySelector('img')
   const firstImageSrc = firstImageElement?.getAttribute('src')
-  const firstImageUrl =
-    firstImageSrc && firstImageSrc.trim()
-      ? convertToGitHubThumbnail(firstImageSrc, 1200)
-      : undefined
+  const firstImageUrl = firstImageSrc?.trim() || undefined
 
   const rawPreview = post.metadata.preview
     ? parse(post.metadata.preview)

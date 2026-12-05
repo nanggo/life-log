@@ -7,15 +7,13 @@ import { posts } from '#lib/data/posts.js'
 import { website, author, defaultOgImage, name as siteName } from '#lib/info.js'
 import type { HeroImage } from '#lib/types/blog.js'
 import { buildSrcset, POST_IMAGE_SIZES } from '#lib/utils/image-variants.js'
-import { normalizeSlug, compareSlug } from '#lib/utils/posts.js'
+import { toPublicImageUrl } from '#lib/utils/posts.js'
 
 type ImageManifestEntry = { width: number; height: number; variants: number[] }
 const imageManifest: Record<string, ImageManifestEntry> = imageManifestJson
 
 // 빌드 시점에 정적 HTML 생성을 위해 prerender 활성화
 export const prerender = true
-
-// Technical article detection removed for performance optimization
 
 /**
  * 유효한 날짜를 ISO 문자열로 변환하는 안전한 함수
@@ -32,22 +30,6 @@ const safeToISOString = (dateValue: string | Date): string => {
   }
 }
 
-const toPublicImageUrl = (imageUrl: string, slug: string): string => {
-  if (imageUrl.startsWith('http')) {
-    return imageUrl
-  }
-
-  if (imageUrl.startsWith('/')) {
-    return imageUrl
-  }
-
-  if (imageUrl.startsWith('./')) {
-    return `/${slug}/${imageUrl.slice(2)}`
-  }
-
-  return `/${imageUrl}`
-}
-
 const toAbsoluteImageUrl = (imageUrl: string, slug: string): string => {
   const publicImageUrl = toPublicImageUrl(imageUrl, slug)
   return publicImageUrl.startsWith('http') ? publicImageUrl : `${website}${publicImageUrl}`
@@ -62,24 +44,7 @@ export const load: PageServerLoad = async ({ params }) => {
     }
 
     const decodedSlug = decodeURIComponent(slug)
-    const normalizedRequestSlug = normalizeSlug(decodedSlug)
-
-    // 1. 정확한 매칭 시도
-    let post = posts.find((post) => post.slug === decodedSlug)
-
-    // 2. 정규화된 매칭 시도
-    if (!post) {
-      post = posts.find((post) => compareSlug(post.slug, decodedSlug))
-    }
-
-    // 3. 부분 매칭 시도 (더 관대한 매칭)
-    if (!post) {
-      post = posts.find(
-        (post) =>
-          normalizeSlug(post.slug).includes(normalizedRequestSlug) ||
-          normalizedRequestSlug.includes(normalizeSlug(post.slug))
-      )
-    }
+    const post = posts.find((post) => post.slug === decodedSlug)
 
     if (!post) {
       console.error(`Post not found: ${decodedSlug}`)
@@ -136,8 +101,6 @@ export const load: PageServerLoad = async ({ params }) => {
 
     const dynamicDescription =
       previewText.length > 160 ? `${previewText.substring(0, 157)}...` : previewText
-
-    // Technical article detection removed for performance optimization
 
     // Simplified JSON-LD for better mobile performance
     const jsonLd = {

@@ -3,7 +3,7 @@
 
   import { Card } from '../ui/Card'
 
-  import type { Heading, Post } from '#lib/types.js'
+  import type { Heading, Post } from '#lib/types/blog.js'
   import { optimizedScrollHandler } from '#lib/utils/performance.js'
   import { browser } from '$app/env'
 

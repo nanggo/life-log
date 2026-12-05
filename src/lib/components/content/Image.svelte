@@ -2,43 +2,7 @@
   import { onMount } from 'svelte'
   import { writable } from 'svelte/store'
 
-  import imageMetadataJson from '#lib/data/image-metadata.json'
   import { browser } from '$app/env'
-
-  // Type the metadata
-  type ImageMetadata = {
-    [key: string]: {
-      width: number
-      height: number
-      aspectRatio: string
-    }
-  }
-
-  // Type guard for runtime validation
-  function isValidImageMetadata(data: unknown): data is ImageMetadata {
-    if (!data || typeof data !== 'object') return false
-
-    const metadata = data as Record<string, unknown>
-
-    return Object.entries(metadata).every(([key, value]) => {
-      if (typeof key !== 'string' || !value || typeof value !== 'object') return false
-
-      const item = value as Record<string, unknown>
-      return (
-        typeof item.width === 'number' &&
-        typeof item.height === 'number' &&
-        typeof item.aspectRatio === 'string' &&
-        item.width > 0 &&
-        item.height > 0 &&
-        parseFloat(item.aspectRatio) > 0
-      )
-    })
-  }
-
-  // Safe metadata loading with fallback
-  const imageMetadata: ImageMetadata = isValidImageMetadata(imageMetadataJson)
-    ? imageMetadataJson
-    : {}
 
   export let src: string
   export let alt: string
@@ -169,23 +133,13 @@
     return url
   }
 
-  // Extract dimensions from filename or metadata to prevent layout shift
-  // Priority: 1. Filename pattern, 2. Metadata lookup, 3. Aspect ratio fallback
+  // Extract dimensions from a `@widthxheight` filename pattern to prevent layout shift.
+  // Otherwise CSS aspect-ratio is used as the fallback.
   if (width === undefined && height === undefined && !src.startsWith('http')) {
-    // 1. Check filename for @widthxheight pattern
     const dimensionMatch = src.match(/@(\d+)x(\d+)\./)
     if (dimensionMatch) {
       width = dimensionMatch[1]
       height = dimensionMatch[2]
-    } else {
-      // 2. Look up dimensions in build-time generated metadata
-      const metadataKey = src.startsWith('/') ? src : `/${src}`
-      const metadata = imageMetadata[metadataKey]
-      if (metadata && metadata.width > 0 && metadata.height > 0) {
-        width = String(metadata.width)
-        height = String(metadata.height)
-      }
-      // 3. For unknown images, CSS aspect-ratio will be used as fallback
     }
   }
 

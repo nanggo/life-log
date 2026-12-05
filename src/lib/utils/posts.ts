@@ -1,22 +1,4 @@
 /**
- * slug를 정규화하는 함수입니다.
- * 대소문자 구분 없이 비교하고, 특수문자와 공백을 일관되게 처리합니다.
- *
- * @param {string} slug - 정규화할 slug 문자열
- * @returns {string} 정규화된 slug 문자열
- */
-export function normalizeSlug(slug: string): string {
-  if (!slug) return ''
-
-  return slug
-    .trim() // 앞뒤 공백 제거
-    .toLowerCase()
-    .replace(/[\s-]+/g, '_') // 공백과 하이픈을 하나 이상의 시퀀스로 처리하여 언더스코어로 변환
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // 발음 구별 기호 제거
-}
-
-/**
  * 안전한 URL slug를 생성합니다.
  *
  * @param {string} slug - 원본 slug 문자열
@@ -29,13 +11,21 @@ export function createSafeSlug(slug: string): string {
 }
 
 /**
- * slug 비교 함수입니다.
- * 정규화된 slug를 사용하여 두 slug가 동일한지 확인합니다.
+ * frontmatter나 본문의 이미지 경로를 사이트에서 서빙되는 공개 경로로 바꿉니다.
+ * 외부 URL과 절대 경로는 그대로 두고, `./`로 시작하는 상대 경로는 글 폴더 기준으로 바꿉니다.
  *
- * @param {string} slug1 - 첫 번째 slug
- * @param {string} slug2 - 두 번째 slug
- * @returns {boolean} 두 slug가 일치하는지 여부
+ * @param {string} imageUrl - 원본 이미지 경로
+ * @param {string} slug - 글 slug
+ * @returns {string} 공개 이미지 경로
  */
-export function compareSlug(slug1: string, slug2: string): boolean {
-  return normalizeSlug(slug1) === normalizeSlug(slug2)
+export function toPublicImageUrl(imageUrl: string, slug: string): string {
+  if (imageUrl.startsWith('http') || imageUrl.startsWith('/')) {
+    return imageUrl
+  }
+
+  if (imageUrl.startsWith('./')) {
+    return `/${slug}/${imageUrl.slice(2)}`
+  }
+
+  return `/${imageUrl}`
 }

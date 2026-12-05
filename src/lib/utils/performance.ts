@@ -3,24 +3,6 @@
  */
 
 /**
- * Creates a debounced version of a function
- * @param func - Function to debounce
- * @param delay - Delay in milliseconds
- * @returns Debounced function
- */
-export function debounce<T extends (...args: unknown[]) => unknown>(
-  func: T,
-  delay: number
-): (...args: Parameters<T>) => void {
-  let timeoutId: ReturnType<typeof setTimeout>
-
-  return (...args: Parameters<T>) => {
-    clearTimeout(timeoutId)
-    timeoutId = setTimeout(() => func(...args), delay)
-  }
-}
-
-/**
  * Creates a throttled version of a function
  * @param func - Function to throttle
  * @param delay - Delay in milliseconds
@@ -38,55 +20,6 @@ export function throttle<T extends (...args: unknown[]) => unknown>(
       lastCall = now
       func(...args)
     }
-  }
-}
-
-/**
- * Simple memoization utility for expensive computations
- * @param func - Function to memoize
- * @param getKey - Function to generate cache key from arguments
- * @returns Memoized function
- */
-export function memoize<T extends (...args: unknown[]) => unknown>(
-  func: T,
-  getKey?: (...args: Parameters<T>) => string
-): T {
-  const cache = new Map<string, ReturnType<T>>()
-
-  return ((...args: Parameters<T>) => {
-    const key = getKey ? getKey(...args) : JSON.stringify(args)
-
-    if (cache.has(key)) {
-      return cache.get(key)!
-    }
-
-    const result = func(...args) as ReturnType<T>
-    cache.set(key, result)
-
-    // Prevent cache from growing too large
-    if (cache.size > 100) {
-      const firstKey = cache.keys().next().value
-      if (firstKey !== undefined) {
-        cache.delete(firstKey)
-      }
-    }
-
-    return result
-  }) as T
-}
-
-/**
- * Efficiently batches DOM operations to prevent layout thrashing
- * @param operations - Array of DOM operations to batch
- */
-export function batchDOMOperations(operations: (() => void)[]): void {
-  if (typeof window !== 'undefined' && 'requestAnimationFrame' in window) {
-    window.requestAnimationFrame(() => {
-      operations.forEach((op) => op())
-    })
-  } else {
-    // Fallback for environments without RAF
-    operations.forEach((op) => op())
   }
 }
 
@@ -123,35 +56,6 @@ export function optimizedScrollHandler(
 /**
  * Memory usage monitoring (development only)
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
-export function logMemoryUsage(_label: string): void {
-  // Memory logging disabled in production
-  // Implementation removed to avoid TypeScript/ESLint issues
-}
-
-/**
- * Performance timing measurement utility
- */
-export class PerformanceTimer {
-  private marks: Map<string, number> = new Map()
-
-  start(label: string): void {
-    if (typeof performance !== 'undefined') {
-      this.marks.set(label, performance.now())
-    }
-  }
-
-  end(label: string): number {
-    if (typeof performance !== 'undefined' && this.marks.has(label)) {
-      const startTime = this.marks.get(label)!
-      const duration = performance.now() - startTime
-      // console.debug(`[Performance] ${label}: ${duration.toFixed(2)}ms`)
-      this.marks.delete(label)
-      return duration
-    }
-    return 0
-  }
-}
 
 /**
  * Intersection Observer utility for lazy loading optimization

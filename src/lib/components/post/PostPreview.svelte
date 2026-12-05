@@ -3,7 +3,7 @@
   import { ArrowRightIcon } from '../ui/Icon'
 
   import { preloadDataOnViewport } from '#lib/actions/preload-data-on-viewport.js'
-  import type { PostMetadata } from '#lib/types.js'
+  import type { PostMetadata } from '#lib/types/blog.js'
   import { createSafeSlug } from '#lib/utils/posts.js'
   import { TAG_STYLES } from '#lib/utils/tag-styles.js'
 

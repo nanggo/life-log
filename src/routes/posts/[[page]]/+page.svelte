@@ -5,7 +5,7 @@
   import { Pagination } from '#lib/components/layout/index.js'
   import { PostsList } from '#lib/components/post/index.js'
   import { detail, name, topic, website } from '#lib/info.js'
-  import type { PostMetadata } from '#lib/types.js'
+  import type { PostMetadata } from '#lib/types/blog.js'
   import { jsonLdScript } from '#lib/utils/json-ld.js'
 
   export let data: PageData
