@@ -225,7 +225,7 @@ describe('Layout 컴포넌트', () => {
       // 모달이 생성되었는지 확인
       const modal = document.querySelector('.image-modal')
       expect(modal).toBeInTheDocument()
-      expect(modal).toHaveClass('fixed', 'inset-0', 'bg-black', 'bg-opacity-75')
+      expect(modal).toHaveClass('fixed', 'inset-0', 'bg-black/75')
 
       // 정리
       document.body.removeChild(testImage)
@@ -362,8 +362,7 @@ describe('Layout 컴포넌트', () => {
         'top-4',
         'right-4',
         'text-white',
-        'bg-black',
-        'bg-opacity-50',
+        'bg-black/50',
         'rounded-full',
         'w-10',
         'h-10'

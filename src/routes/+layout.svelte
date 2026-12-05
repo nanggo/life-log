@@ -196,7 +196,7 @@
     const openImageModal = function (src: string, alt: string): void {
       const modal: HTMLDivElement = document.createElement('div')
       modal.className =
-        'image-modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4'
+        'image-modal fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4'
       modal.style.backdropFilter = 'blur(4px)'
 
       const modalContent: HTMLDivElement = document.createElement('div')
@@ -209,7 +209,7 @@
 
       const closeButton: HTMLButtonElement = document.createElement('button')
       closeButton.className =
-        'absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-75 text-xl font-bold'
+        'absolute top-4 right-4 text-white bg-black/50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-black/75 text-xl font-bold'
       closeButton.textContent = '×'
 
       modalContent.appendChild(image)
