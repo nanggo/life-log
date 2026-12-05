@@ -1,128 +1,21 @@
-import { parse, type HTMLElement } from 'node-html-parser'
-import readingTime from 'reading-time'
 import type { Component } from 'svelte'
 import { render as renderComponent } from 'svelte/server'
 
+import { deriveFromHtml } from '#lib/content/derive.js'
+import {
+  assertValidFrontmatter,
+  validateFrontmatter,
+  type RawFrontmatter
+} from '#lib/content/frontmatter.js'
 import { Category } from '#lib/types/blog.js'
-import type { Post, PostMetadata } from '#lib/types/blog.js'
+import type { Post } from '#lib/types/blog.js'
 import { formatDate, formatDisplayDate } from '#lib/utils/date.js'
 import { toPublicImageUrl } from '#lib/utils/posts.js'
 import { browser, dev } from '$app/env'
 
-// import.meta.glob의 타입 정의
 type PostModule = {
   default: Component
-  metadata: Omit<PostMetadata, 'tags' | 'preview' | 'slug' | 'readingTime' | 'category'> & {
-    tags?: string[] | string
-    category?: string // frontmatter에서는 문자열로 입력됨
-    preview?: string
-    image?: string
-  }
-}
-
-const toPublicPostImageUrl = (imageUrl: string | undefined, slug: string): string | undefined => {
-  const image = imageUrl?.trim()
-  return image ? toPublicImageUrl(image, slug) : image
-}
-
-/**
- * preview HTML의 이미지 태그에 미리보기용 크기 제한 스타일을 적용합니다.
- */
-const optimizePreviewImages = (previewElement: HTMLElement | null) => {
-  if (!previewElement) return previewElement
-
-  // 모든 img 태그 찾기
-  const images = previewElement.querySelectorAll('img')
-
-  images.forEach((img: HTMLElement) => {
-    if (img.getAttribute('src')) {
-      // preview용 스타일 최적화 (더 작은 크기)
-      const existingStyle = img.getAttribute('style') || ''
-      img.setAttribute(
-        'style',
-        `${existingStyle}; max-height: 200px; width: auto; min-width: 200px; max-width: 100%; object-fit: cover;`
-      )
-    }
-  })
-
-  return previewElement
-}
-
-/**
- * HTML에서 깨끗한 평문 텍스트를 추출합니다.
- * node-html-parser의 .text 속성을 활용하여 효율적으로 처리합니다.
- */
-const extractPlainText = (element: HTMLElement | null, maxLength: number = 150): string => {
-  if (!element) return ''
-
-  // structuredText가 있으면 우선 사용하고, 없으면 .text 속성에서 평문 추출
-  const text = element.structuredText
-    ? element.structuredText.trim()
-    : element.text.replace(/\s+/g, ' ').trim()
-
-  // 성능 최적화: preview 텍스트 길이 제한
-  return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
-}
-
-/**
- * HTML 요소에서 읽기 시간을 계산합니다.
- * @param html - 파싱된 HTML 요소
- * @param filepath - 파일 경로 (에러 로깅용)
- * @returns 읽기 시간 (분 단위)
- */
-const calculateReadingTime = (html: HTMLElement, filepath: string): number => {
-  try {
-    // HTML 텍스트 추출 개선
-    const textContent = html.structuredText || html.text || ''
-    if (!textContent.trim()) {
-      console.warn(
-        `[경고] 파일 '${filepath}'에서 텍스트 내용을 찾을 수 없습니다. 기본값 1분을 사용합니다.`
-      )
-      return 1
-    }
-    const readingResult = readingTime(textContent)
-    const minutes = readingResult.minutes
-    // Fallback to 0 if minutes is not a finite number to prevent NaN
-    const safeMinutes = typeof minutes === 'number' && isFinite(minutes) ? minutes : 0
-    return Math.max(1, Math.ceil(safeMinutes)) // 최소 1분 보장
-  } catch (error) {
-    // 개발 환경에서는 더 상세한 에러 정보 제공
-    if (dev) {
-      console.error(
-        `[개발 모드] 파일 '${filepath}'의 읽기 시간 계산 중 오류가 발생했습니다.\n` +
-          `- 에러 타입: ${error instanceof Error ? error.name : 'Unknown'}\n` +
-          `- 에러 메시지: ${error instanceof Error ? error.message : String(error)}\n` +
-          `- 스택 트레이스:`,
-        error
-      )
-    } else {
-      console.warn(
-        `[경고] 파일 '${filepath}'의 읽기 시간 계산 중 오류가 발생했습니다. ` +
-          `기본값 1분을 사용합니다. (${error instanceof Error ? error.message : String(error)})`
-      )
-    }
-    return 1 // 기본값으로 1분 설정 - graceful fallback 유지
-  }
-}
-
-/**
- * 개선된 프리뷰 생성: 이미지 + 텍스트를 하나의 p 태그 안에 결합
- * 성능 최적화: 더 간결한 preview 생성
- */
-const createEnhancedPreview = (html: HTMLElement) => {
-  const allParagraphs = html.querySelectorAll('p')
-  if (!allParagraphs.length) return null
-
-  // 성능 최적화: 첫 번째 의미있는 문단만 사용
-  for (const p of allParagraphs) {
-    const textContent = p.text.trim()
-    if (textContent.length > 10) {
-      // 최소 10자 이상인 문단만 사용
-      return p
-    }
-  }
-
-  return allParagraphs[0] || null
+  metadata?: RawFrontmatter
 }
 
 // we require some server-side APIs to parse all metadata
@@ -130,91 +23,63 @@ if (browser) {
   throw new Error(`posts can only be imported server-side`)
 }
 
+const toPublicPostImageUrl = (imageUrl: unknown, slug: string): string | undefined => {
+  const image = typeof imageUrl === 'string' ? imageUrl.trim() : undefined
+  return image ? toPublicImageUrl(image, slug) : undefined
+}
+
+const slugFromPath = (filepath: string): string =>
+  filepath
+    .replace(/(\/index)?\.md/, '')
+    .split('/')
+    .pop() || ''
+
+const postModules = Object.entries(
+  import.meta.glob('/posts/**/*.md', { eager: true }) as Record<string, PostModule>
+)
+
+// frontmatter를 먼저 전부 검사해서, 잘못된 글이 있으면 파일 경로와 함께 빌드를 멈춘다
+const validated = postModules.map(([filepath, module]) => ({
+  filepath,
+  module,
+  result: validateFrontmatter(module.metadata)
+}))
+assertValidFrontmatter(validated)
+
 /**
- * 포스트 메타데이터를 파싱하고 가공합니다.
+ * 검사를 통과한 frontmatter와 렌더된 본문으로 Post를 만듭니다.
  */
-const processPostMetadata = ([filepath, post]: [string, PostModule]): Post => {
-  const slug =
-    filepath
-      .replace(/(\/index)?\.md/, '')
-      .split('/')
-      .pop() || ''
+const toPost = ({ filepath, module, result }: (typeof validated)[number]): Post => {
+  if (!result.ok) throw new Error(`unreachable: ${filepath}`)
+  const fm = result.value
+  const raw = module.metadata ?? {}
+  const slug = slugFromPath(filepath)
 
-  const html = parse(renderComponent(post.default).body)
+  const derived = deriveFromHtml(
+    renderComponent(module.default).body,
+    typeof raw.preview === 'string' && raw.preview ? raw.preview : undefined
+  )
 
-  // 본문에서 첫 번째 이미지를 추출 (OG 이미지 등으로 재사용)
-  const firstImageElement = html.querySelector('img')
-  const firstImageSrc = firstImageElement?.getAttribute('src')
-  const firstImageUrl = firstImageSrc?.trim() || undefined
+  // validateFrontmatter가 날짜 형식을 이미 확인했으므로 formatDate는 항상 값을 돌려준다
+  const date = formatDate(fm.date) as string
 
-  const rawPreview = post.metadata.preview
-    ? parse(post.metadata.preview)
-    : createEnhancedPreview(html)
-  const preview = optimizePreviewImages(rawPreview)
-
-  // 태그 처리 로직 수정 - 배열과 문자열 모두 지원
-  let tags: string[] = []
-  if (post.metadata.tags) {
-    // 이미 배열인 경우
-    if (Array.isArray(post.metadata.tags)) {
-      tags = post.metadata.tags
-    }
-    // 문자열인 경우 (하위 호환성)
-    else if (typeof post.metadata.tags === 'string') {
-      tags = post.metadata.tags
-        .split('#')
-        .filter((tag: string) => tag.trim().length > 0)
-        .map((tag: string) => tag.trim())
-    }
-  }
-
-  // 카테고리 처리 로직 - frontmatter의 문자열을 Category enum으로 변환
-  let category: Category = Category.DEVELOPMENT // 기본값
-  if (post.metadata.category) {
-    const categoryValue = post.metadata.category.trim()
-    // Category enum 값들과 매칭
-    const categoryMatch = Object.values(Category).find((cat) => cat === categoryValue)
-    if (categoryMatch) {
-      category = categoryMatch as Category
-    } else {
-      // 유효하지 않은 카테고리에 대한 경고
-      console.warn(
-        `[경고] 파일 '${filepath}'에 유효하지 않은 카테고리 '${categoryValue}'가 있습니다. 기본값 '${Category.DEVELOPMENT}'을 사용합니다.`
-      )
-    }
-  }
-
-  // Extract headings from HTML (performance: only h2, h3 for ToC)
-  // slug은 rehype-slug가 생성한 id를 그대로 사용해 본문 앵커와 항상 일치시킴
-  const headings = html.querySelectorAll('h2, h3').map((heading) => ({
-    depth: parseInt(heading.tagName.substring(1)),
-    value: heading.text.trim(),
-    slug: heading.getAttribute('id') ?? ''
-  }))
-
-  const date = formatDate(post.metadata.date) ?? new Date().toISOString().slice(0, 10)
-
-  const result: Post = {
-    ...post.metadata,
+  return {
+    ...(raw as Partial<Post>),
+    title: fm.title,
     slug,
-    description: post.metadata.description || '',
+    description: fm.description,
     date,
     // 클라이언트에서 date-fns 없이 바로 쓰는 표시용 날짜 (빌드 시점 포맷)
     displayDate: formatDisplayDate(date) ?? date,
-    category,
-    tags,
-    preview: {
-      html: preview?.toString() || '',
-      text: extractPlainText(preview)
-    },
-    readingTime: calculateReadingTime(html, filepath),
+    category: fm.category,
+    tags: fm.tags,
+    preview: derived.preview,
+    readingTime: derived.readingTime,
     isIndexFile: filepath.endsWith('/index.md'),
-    headings,
-    firstImageUrl,
-    image: toPublicPostImageUrl(post.metadata.image, slug)
+    headings: derived.headings,
+    firstImageUrl: derived.firstImageUrl,
+    image: toPublicPostImageUrl(raw.image, slug)
   }
-
-  return result
 }
 
 // 모든 태그 수집 및 빈도 계산을 위한 변수 초기화
@@ -230,10 +95,8 @@ const categoryCounts: Record<Category, number> = {
 }
 
 // Get all posts and add metadata
-export const posts = Object.entries(
-  import.meta.glob('/posts/**/*.md', { eager: true }) as Record<string, PostModule>
-)
-  .map(processPostMetadata)
+export const posts = validated
+  .map(toPost)
   .filter((post) => dev || !post.draft)
   // sort by date
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

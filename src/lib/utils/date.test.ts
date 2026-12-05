@@ -95,11 +95,10 @@ describe('날짜 유틸리티 함수', () => {
       expect(result).toBe('2023-01-15')
     })
 
-    it('유효하지 않은 날짜를 gracefully 처리해야 함', () => {
+    it('유효하지 않은 날짜는 오늘 날짜로 바꾸지 않고 undefined를 돌려줘야 함', () => {
       const result = formatDate('invalid date')
 
-      // 고정된 시간에서 예측 가능한 fallback 날짜
-      expect(result).toBe('2023-06-15')
+      expect(result).toBeUndefined()
       expect(console.warn).toHaveBeenCalled()
     })
 

@@ -19,9 +19,6 @@ export const isValidDate = (date: Date | string | null | undefined): date is Dat
 }
 
 /**
- * 날짜를 yyyy-MM-dd 형식의 문자열로 포맷팅합니다.
- */
-/**
  * 날짜를 표시용 형식(MMMM d, yyyy)의 문자열로 포맷팅합니다.
  */
 export const formatDisplayDate = (date: Date | string | null | undefined): string | undefined => {
@@ -41,6 +38,9 @@ export const formatDisplayDate = (date: Date | string | null | undefined): strin
   }
 }
 
+/**
+ * 날짜를 yyyy-MM-dd 형식의 문자열로 포맷팅합니다. 읽을 수 없으면 undefined.
+ */
 export const formatDate = (date: Date | string | null | undefined): string | undefined => {
   if (!date) return undefined
 
@@ -48,14 +48,15 @@ export const formatDate = (date: Date | string | null | undefined): string | und
     const dateObj = typeof date === 'string' ? new Date(date) : date
 
     // 유효한 날짜인지 확인
+    // 잘못된 날짜를 오늘 날짜로 바꿔 넣지 않는다 (글 날짜가 빌드 날짜로 둔갑하는 것을 막기 위함)
     if (!isValidDate(dateObj)) {
       console.warn(`Invalid date detected: ${date}`)
-      return format(new Date(), 'yyyy-MM-dd') // 현재 날짜로 대체
+      return undefined
     }
 
     return format(addTimezoneOffset(dateObj), 'yyyy-MM-dd')
   } catch (error) {
     console.error(`Error formatting date: ${date}`, error)
-    return format(new Date(), 'yyyy-MM-dd') // 에러 발생시 현재 날짜 반환
+    return undefined
   }
 }
