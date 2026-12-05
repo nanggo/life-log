@@ -55,15 +55,10 @@ const optimizePreviewImages = (previewElement: HTMLElement | null) => {
 const extractPlainText = (element: HTMLElement | null, maxLength: number = 150): string => {
   if (!element) return ''
 
-  let text = ''
-
-  // structuredText가 있으면 우선 사용
-  if (element.structuredText) {
-    text = element.structuredText.trim()
-  } else {
-    // node-html-parser의 .text 속성 사용하여 평문 추출
-    text = element.text.replace(/\s+/g, ' ').trim()
-  }
+  // structuredText가 있으면 우선 사용하고, 없으면 .text 속성에서 평문 추출
+  const text = element.structuredText
+    ? element.structuredText.trim()
+    : element.text.replace(/\s+/g, ' ').trim()
 
   // 성능 최적화: preview 텍스트 길이 제한
   return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
