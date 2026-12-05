@@ -147,6 +147,11 @@ describe('installTagScroll', () => {
 })
 
 describe('installBackToPosts', () => {
+  const setHistoryLength = (length: number) =>
+    Object.defineProperty(window.history, 'length', { value: length, configurable: true })
+
+  beforeEach(() => setHistoryLength(2))
+
   const click = () => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true })
     document.querySelector('a')!.dispatchEvent(event)
@@ -176,6 +181,20 @@ describe('installBackToPosts', () => {
       expect(back).not.toHaveBeenCalled()
     }
   )
+})
+
+describe('installBackToPosts (새 탭)', () => {
+  it('목록에서 새 탭으로 열어 뒤로 갈 기록이 없으면 /posts 링크를 유지한다', () => {
+    document.body.innerHTML = '<a data-back-to-posts href="/posts"></a>'
+    setReferrer(`${location.origin}/posts`)
+    Object.defineProperty(window.history, 'length', { value: 1, configurable: true })
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+    installBackToPosts()
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.querySelector('a')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(back).not.toHaveBeenCalled()
+  })
 })
 
 describe('loadVercelAnalytics', () => {

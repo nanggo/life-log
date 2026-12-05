@@ -199,7 +199,8 @@ export function installBackToPosts() {
   const fromPosts =
     referrer.origin === location.origin &&
     (referrer.pathname === '/posts' || referrer.pathname.startsWith('/posts/'))
-  if (!fromPosts) return
+  // 새 탭으로 연 경우처럼 뒤로 갈 기록이 없으면 그냥 /posts 링크로 둔다
+  if (!fromPosts || window.history.length <= 1) return
 
   document.querySelectorAll('[data-back-to-posts]').forEach((link) => {
     link.addEventListener('click', (event) => {
