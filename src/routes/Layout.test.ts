@@ -244,7 +244,7 @@ describe('Layout 컴포넌트', () => {
       await fireEvent.click(testImage)
 
       const modalImage = document.querySelector('.image-modal img')
-      expect(modalImage).toHaveAttribute('src', '/test-image.jpg')
+      expect(modalImage).toHaveAttribute('src', `${location.origin}/test-image.jpg`)
       expect(modalImage).toHaveAttribute('alt', '테스트 이미지')
 
       document.body.removeChild(testImage)

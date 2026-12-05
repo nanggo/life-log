@@ -6,7 +6,8 @@ import {
   installTableOfContents,
   installTagScroll,
   installThemeToggle,
-  loadVercelAnalytics
+  loadVercelAnalytics,
+  toSafeImageUrl
 } from './site-enhance.js'
 import source from './site-enhance.js?raw'
 
@@ -69,10 +70,27 @@ describe('installImageModal', () => {
     document.querySelector('img')!.click()
 
     const modalImage = document.querySelector<HTMLImageElement>('.image-modal img')
-    expect(modalImage?.getAttribute('src')).toBe('/a.webp')
+    expect(modalImage?.getAttribute('src')).toBe(`${location.origin}/a.webp`)
     expect(modalImage?.alt).toBe('그림')
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(document.querySelector('.image-modal')).toBeNull()
+  })
+})
+
+describe('toSafeImageUrl', () => {
+  it('http(s)와 상대 경로만 허용한다', () => {
+    expect(toSafeImageUrl('/a.webp')).toBe(`${location.origin}/a.webp`)
+    expect(toSafeImageUrl('https://example.com/a.png')).toBe('https://example.com/a.png')
+    expect(toSafeImageUrl('javascript:alert(1)')).toBeNull()
+    expect(toSafeImageUrl('data:image/svg+xml,<svg/>')).toBeNull()
+  })
+
+  it('허용되지 않는 주소면 모달을 열지 않는다', () => {
+    document.body.innerHTML =
+      '<img class="enhanced-image" data-modal-src="javascript:alert(1)" src="/a.webp">'
+    installImageModal()
+    document.querySelector('img')!.click()
     expect(document.querySelector('.image-modal')).toBeNull()
   })
 })

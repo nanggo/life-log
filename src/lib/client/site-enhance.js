@@ -49,12 +49,25 @@ export function installThemeToggle() {
   syncToggles()
 }
 
+/** http(s) 주소만 통과시킵니다 (javascript:, data: 등은 거부). */
+export function toSafeImageUrl(value) {
+  try {
+    const url = new URL(value, window.location.href)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
 /** 본문 이미지(img.enhanced-image) 클릭 시 확대 모달을 엽니다. */
 export function installImageModal() {
   if (window.__lifeLogImageModal) return
   window.__lifeLogImageModal = true
 
   const openImageModal = (src, alt) => {
+    const safeSrc = toSafeImageUrl(src)
+    if (!safeSrc) return
+
     const modal = document.createElement('div')
     modal.className =
       'image-modal fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4'
@@ -64,7 +77,7 @@ export function installImageModal() {
     modalContent.className = 'relative max-w-full max-h-full'
 
     const image = document.createElement('img')
-    image.src = src
+    image.src = safeSrc
     image.alt = alt
     image.className = 'max-w-full max-h-full object-contain rounded-lg'
 
