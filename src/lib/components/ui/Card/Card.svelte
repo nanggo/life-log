@@ -4,6 +4,8 @@
   export let as: string = 'div'
   export let href: string | undefined = undefined
   export let preloadDataOnViewport: boolean = false
+  // 대상이 클라이언트 렌더를 안 하는 페이지(글 페이지)면 SvelteKit 라우터를 거치지 않고 문서 이동
+  export let reload: boolean = false
 
   let _class: string | undefined = undefined
   export { _class as class }
@@ -25,9 +27,10 @@
 
         <a
           {href}
-          data-sveltekit-preload-data="hover"
-          data-sveltekit-preload-code="viewport"
-          use:preloadDataOnViewportAction={{ href, enabled: preloadDataOnViewport }}
+          data-sveltekit-reload={reload ? '' : undefined}
+          data-sveltekit-preload-data={reload ? undefined : 'hover'}
+          data-sveltekit-preload-code={reload ? undefined : 'viewport'}
+          use:preloadDataOnViewportAction={{ href, enabled: preloadDataOnViewport && !reload }}
         >
           <span class="absolute z-20 -inset-y-6 -inset-x-4 sm:-inset-x-6 sm:rounded-2xl"></span>
           <span class="relative z-10">

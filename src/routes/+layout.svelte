@@ -6,6 +6,7 @@
 
   import type { LayoutData } from './$types'
 
+  import { installImageModal, installThemeToggle } from '#lib/client/site-enhance.js'
   import {
     name,
     defaultOgImage,
@@ -29,13 +30,18 @@
   } from '#lib/info.js'
   import { jsonLdScript } from '#lib/utils/json-ld.js'
   import { browser, dev } from '$app/env'
+  import { beforeNavigate } from '$app/navigation'
   import { page } from '$app/state'
+
+  const speculationRules =
+    `<script type="speculationrules">${JSON.stringify({
+      prefetch: [{ where: { href_matches: '/post/*' }, eagerness: 'moderate' }]
+    })}</` + 'script>'
 
   const { data, children }: { data: LayoutData; children?: Snippet } = $props()
 
-  let isDarkMode: boolean = $state(
-    browser ? Boolean(document.documentElement.classList.contains('dark')) : true
-  )
+  // 버튼 상태 갱신과 클릭 처리는 site-enhance.js가 맡는다 (csr = false인 글 페이지와 공용)
+  const isDarkMode: boolean = browser ? document.documentElement.classList.contains('dark') : true
 
   // 페이지가 자체 seo.description을 내려주면 우선 사용 (예: 포스트 목록 페이지네이션)
   const metaDescription = $derived(page.data.seo?.description ?? description)
@@ -154,13 +160,6 @@
     }
   }
 
-  const disableTransitionsTemporarily = (): void => {
-    document.documentElement.classList.add('**:transition-none!')
-    window.setTimeout(() => {
-      document.documentElement.classList.remove('**:transition-none!')
-    }, 0)
-  }
-
   // Defer analytics loading for better initial performance
   if (browser) {
     // Wait for page to be fully loaded before injecting analytics
@@ -191,67 +190,19 @@
     }
   }
 
-  // Image modal functionality with event delegation (prevents XSS)
-  if (browser) {
-    const openImageModal = function (src: string, alt: string): void {
-      const modal: HTMLDivElement = document.createElement('div')
-      modal.className =
-        'image-modal fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4'
-      modal.style.backdropFilter = 'blur(4px)'
-
-      const modalContent: HTMLDivElement = document.createElement('div')
-      modalContent.className = 'relative max-w-full max-h-full'
-
-      const image: HTMLImageElement = document.createElement('img')
-      image.src = src
-      image.alt = alt
-      image.className = 'max-w-full max-h-full object-contain rounded-lg'
-
-      const closeButton: HTMLButtonElement = document.createElement('button')
-      closeButton.className =
-        'absolute top-4 right-4 text-white bg-black/50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-black/75 text-xl font-bold'
-      closeButton.textContent = '×'
-
-      modalContent.appendChild(image)
-      modalContent.appendChild(closeButton)
-      modal.appendChild(modalContent)
-
-      const escHandler = (e: KeyboardEvent): void => {
-        if (e.key === 'Escape') {
-          closeModal()
-        }
-      }
-
-      const closeModal = (): void => {
-        modal.remove()
-        document.removeEventListener('keydown', escHandler)
-      }
-
-      closeButton.onclick = closeModal
-      modal.onclick = (e: MouseEvent): void => {
-        if (e.target === modal) {
-          closeModal()
-        }
-      }
-
-      document.addEventListener('keydown', escHandler)
-      document.body.appendChild(modal)
+  // 글 페이지는 csr = false라 클라이언트 라우팅으로 열면 인라인 스크립트가 돌지 않는다.
+  // 링크에 data-sveltekit-reload를 달아 두었지만, 빠진 곳이 있어도 문서 이동으로 바꾼다.
+  beforeNavigate(({ to, type, cancel }) => {
+    if ((type === 'link' || type === 'goto') && to?.route.id === '/post/[slug]') {
+      cancel()
+      location.href = to.url.href
     }
+  })
 
-    // Use event delegation to handle clicks on enhanced images
-    document.addEventListener('click', (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (target.classList.contains('enhanced-image') && target.tagName === 'IMG') {
-        const src = target.getAttribute('data-modal-src')
-        const alt = target.getAttribute('data-modal-alt') || ''
-        if (src) {
-          openImageModal(src, alt)
-        }
-      }
-    })
-
-    // Maintain backward compatibility for any remaining inline calls
-    window.openImageModal = openImageModal
+  // 다크 모드 버튼과 이미지 확대 모달 (글 페이지에서도 같은 코드를 인라인으로 실행)
+  if (browser) {
+    installThemeToggle()
+    installImageModal()
   }
 </script>
 
@@ -266,6 +217,9 @@
     <link rel="canonical" href={new URL(page.url.pathname, website).href} />
   {/if}
   <link rel="alternate" type="application/rss+xml" title={`${name} life log`} href="/rss.xml" />
+  <!-- 글 링크에 마우스를 올리면 문서를 미리 받아 둔다 (지원 브라우저만, 글 페이지는 문서 이동) -->
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- 코드에 고정된 JSON -->
+  {@html speculationRules}
 
   <!-- Performance optimization hints -->
   <link rel="preconnect" href="https://avatars.githubusercontent.com" />
@@ -328,18 +282,7 @@
         aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         aria-checked={isDarkMode}
         class="w-11 h-11 sm:h-12 sm:w-12 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 touch-manipulation focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-        onclick={() => {
-          isDarkMode = !isDarkMode
-          localStorage.setItem('isDarkMode', isDarkMode.toString())
-
-          disableTransitionsTemporarily()
-
-          if (isDarkMode) {
-            document.querySelector('html')?.classList.add('dark')
-          } else {
-            document.querySelector('html')?.classList.remove('dark')
-          }
-        }}
+        data-theme-toggle
       >
         <MoonIcon class="hidden text-zinc-500 dark:block w-5 h-5 sm:w-6 sm:h-6" />
         <SunIcon class="block text-zinc-400 dark:hidden w-5 h-5 sm:w-6 sm:h-6" />

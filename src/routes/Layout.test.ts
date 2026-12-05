@@ -4,10 +4,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Layout from './+layout.svelte'
 
 // Mock modules with proper factory functions
-const mockGoto = vi.fn()
+const { beforeNavigateMock } = vi.hoisted(() => ({ beforeNavigateMock: vi.fn() }))
 
 vi.mock('$app/navigation', () => ({
-  goto: mockGoto
+  goto: vi.fn(),
+  beforeNavigate: beforeNavigateMock
 }))
 
 vi.mock('$app/state', () => ({

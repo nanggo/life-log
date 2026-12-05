@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageData as BasePageData } from './$types'
 
+  import enhanceSource from '#lib/client/site-enhance.js?raw'
   import { Image, ToC } from '#lib/components/content/index.js'
   import { Breadcrumb, SocialLinks } from '#lib/components/layout/index.js'
   import { PostDate, PostHeroVisual, TagList } from '#lib/components/post/index.js'
@@ -8,8 +9,7 @@
   import { website, name, bio, avatar, twitterHandle, defaultOgImage } from '#lib/info.js'
   import type { HeroImage } from '#lib/types/blog.js'
   import { jsonLdScript } from '#lib/utils/json-ld.js'
-  import { afterNavigate } from '$app/navigation'
-  import type { AfterNavigate } from '$app/navigation'
+  import { dev } from '$app/env'
 
   interface PageData extends BasePageData {
     dynamicDescription: string
@@ -44,19 +44,6 @@
   $: fullSeoTitle = `${seoTitle} - ${name}`
   $: fullPostTitle = `${data.post.title} - ${name}`
 
-  // if we came from /posts, we will use history to go back to preserve
-  // posts pagination
-  let canGoBack: boolean = false
-  afterNavigate(({ from }: AfterNavigate) => {
-    canGoBack = from?.url.pathname === '/posts' || Boolean(from?.url.pathname.startsWith('/posts/'))
-  })
-
-  const goBack = (): void => {
-    if (canGoBack) {
-      history.back()
-    }
-  }
-
   const getTagUrl = (tag: string) => {
     return `/tags/${encodeURIComponent(tag)}`
   }
@@ -73,6 +60,20 @@
   ]
 
   const getPostUrl = (slug: string): string => `/post/${encodeURIComponent(slug)}`
+
+  // 글 페이지는 Svelte 런타임 없이(csr = false) 내려가므로, 필요한 상호작용만
+  // site-enhance.js 소스를 그대로 인라인해서 실행한다.
+  const enhanceCalls = [
+    'installThemeToggle()',
+    'installImageModal()',
+    'installTableOfContents()',
+    'installTagScroll()',
+    'installBackToPosts()',
+    ...(dev ? [] : ['loadVercelAnalytics()'])
+  ]
+  const enhanceScript =
+    `<script>(() => {\n${enhanceSource.replace(/^export /gm, '')}\n${enhanceCalls.join('\n')}\n})()</` +
+    'script>'
 </script>
 
 <svelte:head>
@@ -143,19 +144,18 @@
 <div class="root max-w-2xl mx-auto lg:max-w-none">
   <div class="hidden lg:block pt-8">
     <div class="sticky top-0 w-full flex justify-end pt-11 pr-8">
-      <svelte:element
-        this={canGoBack ? 'button' : 'a'}
+      <a
         role="button"
         tabindex="0"
         class="items-center justify-center hidden w-10 h-10 mb-8 transition bg-white rounded-full shadow-md -top-1 -left-16 lg:flex group shadow-zinc-800/5 ring-1 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0 dark:focus-visible:ring-2 dark:ring-white/10 dark:hover:border-zinc-700 dark:hover:ring-white/20"
-        href={canGoBack ? undefined : '/posts'}
+        href="/posts"
         aria-label="Go back to posts"
-        on:click={goBack}
+        data-back-to-posts
       >
         <ArrowLeftIcon
           class="w-4 h-4 transition stroke-zinc-500 group-hover:stroke-zinc-700 dark:stroke-zinc-500 dark:group-hover:stroke-zinc-400"
         />
-      </svelte:element>
+      </a>
     </div>
   </div>
 
@@ -264,6 +264,9 @@
     </aside>
   </div>
 </div>
+
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- 빌드 시점에 저장소 안 파일에서 만든 고정 스크립트 -->
+{@html enhanceScript}
 
 <style lang="postcss">
   .root {

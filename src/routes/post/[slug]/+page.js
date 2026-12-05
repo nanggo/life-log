@@ -37,3 +37,7 @@ export async function load({ data }) {
     }
   }
 }
+
+// 글 페이지는 정적 HTML + 작은 인라인 스크립트로 충분하므로 Svelte 클라이언트 번들을 싣지 않는다
+// (다크 모드·이미지 모달·목차 등은 #lib/client/site-enhance.js)
+export const csr = false
