@@ -200,23 +200,35 @@ export function installBackToPosts() {
 }
 
 /**
- * Vercel Web Analytics 스크립트를 페이지 로드 1초 뒤에 붙입니다.
- * (일반 페이지의 +layout.svelte가 @vercel/analytics의 inject()로 붙이는 것과 같은 태그)
+ * Vercel Web Analytics·Speed Insights 스크립트를 페이지 로드 1초 뒤에 붙입니다.
+ * (Vercel의 HTML 연동과 같은 스크립트 태그. 일반 페이지는 +layout.svelte가 SDK로 붙인다)
+ * @param {string} route Speed Insights에 보낼 라우트 이름 (예: '/post/[slug]')
  */
-export function loadVercelAnalytics() {
-  const inject = () => {
-    const src = '/_vercel/insights/script.js'
+export function loadVercelInsights(route) {
+  const add = (src, dataset) => {
     if (document.head.querySelector(`script[src="${src}"]`)) return
+    const script = document.createElement('script')
+    script.src = src
+    script.defer = true
+    Object.entries(dataset).forEach(([key, value]) => {
+      script.dataset[key] = value
+    })
+    document.head.appendChild(script)
+  }
+
+  const inject = () => {
     window.va =
       window.va ||
       function (...params) {
         ;(window.vaq = window.vaq || []).push(params)
       }
-    const script = document.createElement('script')
-    script.src = src
-    script.defer = true
-    script.dataset.sdkn = '@vercel/analytics'
-    document.head.appendChild(script)
+    window.si =
+      window.si ||
+      function (...params) {
+        ;(window.siq = window.siq || []).push(params)
+      }
+    add('/_vercel/insights/script.js', { sdkn: '@vercel/analytics' })
+    add('/_vercel/speed-insights/script.js', { sdkn: '@vercel/speed-insights', route })
   }
 
   const later = () => window.setTimeout(inject, 1000)
