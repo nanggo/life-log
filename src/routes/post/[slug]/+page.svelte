@@ -68,7 +68,7 @@
     'installImageModal()',
     'installTableOfContents()',
     'installBackToPosts()',
-    ...(dev ? [] : ['loadVercelAnalytics()'])
+    ...(dev ? [] : ["loadVercelInsights('/post/[slug]')"])
   ]
   const enhanceScript =
     `<script>(() => {\n${enhanceSource.replace(/^export /gm, '')}\n${enhanceCalls.join('\n')}\n})()</` +
