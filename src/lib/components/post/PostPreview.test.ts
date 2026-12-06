@@ -40,16 +40,17 @@ describe('PostPreview 컴포넌트', () => {
     expect(screen.getByText('이것은 테스트 포스트의 미리보기 내용입니다.')).toBeInTheDocument()
   })
 
-  it('카드가 올바른 링크를 가진다', () => {
+  it('카드가 올바른 링크를 가지고, 글 페이지(csr = false)라 문서 이동으로 연다', () => {
     render(PostPreview, { post: mockPost })
 
     const cardLink = document.querySelector('a[href="/post/test-post-slug"]')
     expect(cardLink).toBeInTheDocument()
-    expect(cardLink).toHaveAttribute('data-sveltekit-preload-data', 'hover')
-    expect(cardLink).toHaveAttribute('data-sveltekit-preload-code', 'viewport')
+    expect(cardLink).toHaveAttribute('data-sveltekit-reload')
+    expect(cardLink).not.toHaveAttribute('data-sveltekit-preload-data')
+    expect(cardLink).not.toHaveAttribute('data-sveltekit-preload-code')
   })
 
-  it('카드 상세 링크를 viewport 선로딩 대상으로 등록한다', () => {
+  it('글 링크는 SvelteKit viewport 선로딩 대상에서 뺀다', () => {
     const observedLinks: Element[] = []
 
     class TrackingIntersectionObserver {
@@ -73,7 +74,7 @@ describe('PostPreview 컴포넌트', () => {
     render(PostPreview, { post: mockPost })
 
     const cardLink = document.querySelector('a[href="/post/test-post-slug"]')
-    expect(observedLinks).toContain(cardLink)
+    expect(observedLinks).not.toContain(cardLink)
 
     vi.unstubAllGlobals()
   })

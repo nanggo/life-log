@@ -4,10 +4,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Layout from './+layout.svelte'
 
 // Mock modules with proper factory functions
-const mockGoto = vi.fn()
+const { beforeNavigateMock } = vi.hoisted(() => ({ beforeNavigateMock: vi.fn() }))
 
 vi.mock('$app/navigation', () => ({
-  goto: mockGoto
+  goto: vi.fn(),
+  beforeNavigate: beforeNavigateMock
 }))
 
 vi.mock('$app/state', () => ({
@@ -243,7 +244,7 @@ describe('Layout 컴포넌트', () => {
       await fireEvent.click(testImage)
 
       const modalImage = document.querySelector('.image-modal img')
-      expect(modalImage).toHaveAttribute('src', '/test-image.jpg')
+      expect(modalImage).toHaveAttribute('src', `${location.origin}/test-image.jpg`)
       expect(modalImage).toHaveAttribute('alt', '테스트 이미지')
 
       document.body.removeChild(testImage)

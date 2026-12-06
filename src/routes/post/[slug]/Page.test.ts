@@ -1,22 +1,10 @@
 // Route-level accessibility and navigation tests for the rendered post page.
-import { fireEvent, render, screen, within } from '@testing-library/svelte'
-import { tick } from 'svelte'
-import { describe, expect, it, vi } from 'vitest'
-
-const navigation = vi.hoisted(() => ({
-  callback: undefined as ((navigation: AfterNavigate) => void) | undefined
-}))
-
-vi.mock('$app/navigation', () => ({
-  afterNavigate: vi.fn((callback) => {
-    navigation.callback = callback
-  })
-}))
+import { render, screen, within } from '@testing-library/svelte'
+import { describe, expect, it } from 'vitest'
 
 import Page from './+page.svelte'
 
 import SocialLinks from '#lib/components/layout/SocialLinks.svelte'
-import type { AfterNavigate } from '$app/navigation'
 
 const data = {
   post: {
@@ -55,90 +43,39 @@ const data = {
 }
 
 describe('포스트 상세 페이지', () => {
-  it('글 이동 시 목차와 본문 앵커 참조를 새 글로 교체한다', async () => {
-    const oldScrollY = window.scrollY
-    Object.defineProperty(window, 'scrollY', { value: 300, writable: true, configurable: true })
-    const firstHeading = document.createElement('h2')
-    firstHeading.id = 'first-heading'
-    const secondHeading = document.createElement('h2')
-    secondHeading.id = 'second-heading'
-    document.body.append(firstHeading, secondHeading)
-    const lookup = vi.spyOn(document, 'getElementById')
+  it('목차를 서버 렌더 마크업으로 그려 두고, 스크롤 전에는 숨긴다', () => {
+    render(Page, {
+      data: {
+        ...data,
+        post: {
+          ...data.post,
+          headings: [
+            { depth: 2, value: '첫 목차', slug: 'first-heading' },
+            { depth: 3, value: '둘째 목차', slug: 'second-heading' }
+          ]
+        }
+      } as never
+    })
 
-    try {
-      const { rerender } = render(Page, {
-        data: {
-          ...data,
-          post: {
-            ...data.post,
-            headings: [{ depth: 2, value: '첫 글 목차', slug: 'first-heading' }]
-          }
-        } as never
-      })
-      expect(screen.getByRole('link', { name: '첫 글 목차' })).toHaveAttribute(
-        'href',
-        '#first-heading'
-      )
-      lookup.mockClear()
-
-      await rerender({
-        data: {
-          ...data,
-          post: {
-            ...data.post,
-            slug: 'second-post',
-            headings: [{ depth: 2, value: '다음 글 목차', slug: 'second-heading' }]
-          }
-        } as never
-      })
-
-      expect(screen.queryByRole('link', { name: '첫 글 목차' })).not.toBeInTheDocument()
-      expect(screen.getByRole('link', { name: '다음 글 목차' })).toHaveAttribute(
-        'href',
-        '#second-heading'
-      )
-      expect(lookup).toHaveBeenCalledWith('second-heading')
-      expect(lookup).not.toHaveBeenCalledWith('first-heading')
-    } finally {
-      lookup.mockRestore()
-      firstHeading.remove()
-      secondHeading.remove()
-      window.scrollY = oldScrollY
-    }
+    const toc = document.querySelector('[data-toc]')
+    expect(toc?.querySelector('[data-toc-placeholder]')).toBeInTheDocument()
+    expect(toc?.querySelector<HTMLElement>('[data-toc-list]')?.hidden).toBe(true)
+    const items = Array.from(toc?.querySelectorAll<HTMLElement>('[data-toc-slug]') ?? [])
+    expect(items.map((item) => item.dataset.tocSlug)).toEqual(['first-heading', 'second-heading'])
+    expect(items[0]).toHaveClass('active')
+    expect(within(items[1]).getByRole('link', { name: '둘째 목차', hidden: true })).toHaveAttribute(
+      'href',
+      '#second-heading'
+    )
   })
 
-  it('목록에서 진입한 경우에만 history로 복귀하고 글 사이 이동 후에는 목록 링크를 쓴다', async () => {
-    const { rerender } = render(Page, { data: data as never })
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    const navigateFrom = async (pathname: string) => {
-      navigation.callback?.({
-        from: { url: new URL(pathname, 'https://blog.nanggo.net') }
-      } as AfterNavigate)
-      await tick()
-    }
+  it('목록으로 돌아가기는 기본이 /posts 링크이고, 뒤로 가기 처리는 인라인 스크립트가 맡는다', () => {
+    render(Page, { data: data as never })
 
-    try {
-      await navigateFrom('/posts/2')
-      await fireEvent.click(screen.getByRole('button', { name: 'Go back to posts' }))
-      expect(back).toHaveBeenCalledOnce()
-
-      await rerender({ data: { ...data, post: { ...data.post, slug: 'second-post' } } as never })
-      await navigateFrom('/post/current-post')
-      expect(screen.getByRole('button', { name: 'Go back to posts' })).toHaveAttribute(
-        'href',
-        '/posts'
-      )
-
-      await navigateFrom('/posts/category/개발/2')
-      expect(screen.getByRole('button', { name: 'Go back to posts' }).tagName).toBe('BUTTON')
-      await navigateFrom('/posts-unrelated')
-      expect(screen.getByRole('button', { name: 'Go back to posts' })).toHaveAttribute(
-        'href',
-        '/posts'
-      )
-    } finally {
-      back.mockRestore()
-    }
+    const back = screen.getByRole('button', { name: 'Go back to posts' })
+    expect(back.tagName).toBe('A')
+    expect(back).toHaveAttribute('href', '/posts')
+    expect(back).toHaveAttribute('data-back-to-posts')
   })
 
   it('홈부터 현재 글까지 breadcrumb을 노출한다', () => {

@@ -36,7 +36,8 @@
   }
 </script>
 
-<Card href={getSafeUrl(post.slug)} preloadDataOnViewport>
+<!-- 글 페이지는 csr = false라 문서 이동으로 연다 (미리 불러오기는 layout의 speculation rules) -->
+<Card href={getSafeUrl(post.slug)} reload>
   <slot slot="eyebrow" name="eyebrow" />
   <slot slot="title">{post.title}</slot>
   <div slot="description" class="prose dark:prose-invert">
@@ -59,7 +60,7 @@
         <a
           href={getSafeUrl(post.slug)}
           class={tagMutedClass}
-          data-sveltekit-preload-data="tap"
+          data-sveltekit-reload
           aria-label={`태그 ${hiddenTagsCount}개 더 보기`}
         >
           +{hiddenTagsCount}개
