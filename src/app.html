@@ -12,6 +12,10 @@
       updateMode()
       darkModeMediaQuery.addEventListener('change', updateModeWithoutTransitions)
       window.addEventListener('storage', updateModeWithoutTransitions)
+      // 뒤로/앞으로 가기로 BFCache에서 복원된 페이지는 다른 페이지에서 바꾼 테마를 반영한다
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) updateModeWithoutTransitions()
+      })
 
       function updateMode() {
         let isSystemDarkMode = darkModeMediaQuery.matches

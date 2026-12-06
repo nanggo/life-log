@@ -60,7 +60,6 @@
       bind:this={scrollContainer}
       class="flex gap-2 mt-2 pt-1 pl-2 overflow-x-auto overflow-y-visible pb-2 scrollbar-thin"
       data-testid="tag-list-scroll-container"
-      data-tag-scroll
     >
       {#each tags as tag}
         {@const hasClickHandler = !!(handleTagClick && clickable)}

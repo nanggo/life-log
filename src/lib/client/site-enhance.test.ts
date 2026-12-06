@@ -4,7 +4,6 @@ import {
   installBackToPosts,
   installImageModal,
   installTableOfContents,
-  installTagScroll,
   installThemeToggle,
   loadVercelAnalytics,
   toSafeImageUrl
@@ -130,19 +129,6 @@ describe('installTableOfContents', () => {
 
     scrollTo(300)
     expect(document.querySelector('[data-toc-slug="a"]')).toHaveClass('active')
-  })
-})
-
-describe('installTagScroll', () => {
-  it('세로 휠을 가로 스크롤로 바꾼다', () => {
-    document.body.innerHTML = '<div data-tag-scroll></div>'
-    installTagScroll()
-    const container = document.querySelector<HTMLElement>('[data-tag-scroll]')!
-    const start = container.scrollLeft
-    const event = new WheelEvent('wheel', { deltaY: 100, cancelable: true })
-    container.dispatchEvent(event)
-    expect(event.defaultPrevented).toBe(true)
-    expect(container.scrollLeft - start).toBe(50)
   })
 })
 

@@ -67,7 +67,6 @@
     'installThemeToggle()',
     'installImageModal()',
     'installTableOfContents()',
-    'installTagScroll()',
     'installBackToPosts()',
     ...(dev ? [] : ['loadVercelAnalytics()'])
   ]

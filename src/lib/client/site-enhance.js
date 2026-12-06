@@ -1,5 +1,5 @@
 // 사이트 전역의 작은 상호작용(다크 모드 버튼, 이미지 확대 모달)과
-// 글 페이지 전용 상호작용(목차, 태그 가로 스크롤, 목록으로 돌아가기).
+// 글 페이지 전용 상호작용(목차, 목록으로 돌아가기).
 //
 // 이 파일은 프레임워크 없이 동작하는 순수 JS다.
 // - 일반 페이지: +layout.svelte가 import해서 실행한다.
@@ -169,23 +169,6 @@ export function installTableOfContents() {
   )
   window.addEventListener('hashchange', update)
   update()
-}
-
-/** 태그 줄([data-tag-scroll])에서 세로 휠을 가로 스크롤로 바꿉니다. */
-export function installTagScroll() {
-  document.querySelectorAll('[data-tag-scroll]').forEach((container) => {
-    container.scrollLeft = -8
-    container.addEventListener(
-      'wheel',
-      (event) => {
-        if (Math.abs(event.deltaY) > 0) {
-          event.preventDefault()
-          container.scrollLeft += event.deltaY * 0.5
-        }
-      },
-      { passive: false }
-    )
-  })
 }
 
 /** 글 목록에서 들어왔으면 '목록으로' 버튼이 뒤로 가기로 동작해 페이지 위치를 유지합니다. */
