@@ -5,7 +5,7 @@ import {
   installImageModal,
   installTableOfContents,
   installThemeToggle,
-  loadVercelAnalytics,
+  loadVercelInsights,
   toSafeImageUrl
 } from './site-enhance.js'
 import source from './site-enhance.js?raw'
@@ -199,16 +199,21 @@ describe('installBackToPosts (새 탭)', () => {
   })
 })
 
-describe('loadVercelAnalytics', () => {
-  it('로드 1초 뒤 분석 스크립트를 한 번만 붙인다', () => {
+describe('loadVercelInsights', () => {
+  it('로드 1초 뒤 Web Analytics·Speed Insights 스크립트를 한 번만 붙인다', () => {
     vi.useFakeTimers()
-    loadVercelAnalytics()
-    loadVercelAnalytics()
+    loadVercelInsights('/post/[slug]')
+    loadVercelInsights('/post/[slug]')
     expect(document.head.querySelectorAll('script').length).toBe(0)
     vi.advanceTimersByTime(1000)
 
     const scripts = Array.from(document.head.querySelectorAll('script'))
-    expect(scripts.map((s) => s.getAttribute('src'))).toEqual(['/_vercel/insights/script.js'])
+    expect(scripts.map((s) => s.getAttribute('src'))).toEqual([
+      '/_vercel/insights/script.js',
+      '/_vercel/speed-insights/script.js'
+    ])
+    expect(scripts[1].dataset.route).toBe('/post/[slug]')
     expect(typeof window.va).toBe('function')
+    expect(typeof window.si).toBe('function')
   })
 })

@@ -8,7 +8,8 @@ const { beforeNavigateMock } = vi.hoisted(() => ({ beforeNavigateMock: vi.fn() }
 
 vi.mock('$app/navigation', () => ({
   goto: vi.fn(),
-  beforeNavigate: beforeNavigateMock
+  beforeNavigate: beforeNavigateMock,
+  afterNavigate: vi.fn()
 }))
 
 vi.mock('$app/state', () => ({
@@ -28,7 +29,7 @@ vi.mock('@vercel/analytics', () => ({
   inject: vi.fn()
 }))
 
-vi.mock('@vercel/speed-insights/sveltekit', () => ({
+vi.mock('@vercel/speed-insights', () => ({
   injectSpeedInsights: vi.fn()
 }))
 

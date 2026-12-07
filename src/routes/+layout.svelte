@@ -30,7 +30,7 @@
   } from '#lib/info.js'
   import { jsonLdScript } from '#lib/utils/json-ld.js'
   import { browser, dev } from '$app/env'
-  import { beforeNavigate } from '$app/navigation'
+  import { afterNavigate, beforeNavigate } from '$app/navigation'
   import { page } from '$app/state'
 
   const speculationRules =
@@ -161,18 +161,23 @@
   }
 
   // Defer analytics loading for better initial performance
+  // Speed Insights는 sveltekit 전용 래퍼(@vercel/speed-insights/sveltekit)가 Kit 3에서 제거된
+  // $app/stores를 써서 항상 실패했다. 일반 버전을 쓰고 route는 $app/state로 직접 넘긴다.
+  let speedInsights: { setRoute: (route: string | null) => void } | null = null
+
   if (browser) {
-    // Wait for page to be fully loaded before injecting analytics
     const loadAnalytics = async () => {
       try {
-        // Dynamically import analytics to avoid bloating the initial bundle
         const [{ inject }, { injectSpeedInsights }] = await Promise.all([
           import('@vercel/analytics'),
-          import('@vercel/speed-insights/sveltekit')
+          import('@vercel/speed-insights')
         ])
 
         inject({ mode: dev ? 'development' : 'production' })
-        injectSpeedInsights()
+        speedInsights = injectSpeedInsights({
+          framework: 'sveltekit',
+          route: page.route.id ?? undefined
+        })
       } catch (error) {
         if (dev) {
           console.error('Failed to load analytics modules', error)
@@ -189,6 +194,11 @@
       })
     }
   }
+
+  // 클라이언트 라우팅으로 페이지가 바뀌면 Speed Insights의 route도 맞춘다
+  afterNavigate(() => {
+    speedInsights?.setRoute(page.route.id ?? null)
+  })
 
   // 글 페이지는 csr = false라 클라이언트 라우팅으로 열면 인라인 스크립트가 돌지 않는다.
   // 링크에 data-sveltekit-reload를 달아 두었지만, 빠진 곳이 있어도 문서 이동으로 바꾼다.
