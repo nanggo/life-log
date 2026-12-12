@@ -10,6 +10,8 @@ minimumReleaseAge: 1440
 # frozen installs fail with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH.
 # - tar: @vercel/nft > @mapbox/node-pre-gyp still depends on vulnerable tar 7.
 # - postcss-selector-parser: @tailwindcss/typography pins 6.0.10.
+# - node-html-parser > css-select 4 still requests css-what 6.
 overrides:
+  'css-what@6': 8.1.0
   tar: 8.1.2
   'postcss-selector-parser@>=6.0.0 <6.1.5': 6.1.5
